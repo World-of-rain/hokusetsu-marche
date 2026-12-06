@@ -2,51 +2,183 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.hokusetsu-marche.com/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://www.hokusetsu-marche.com/stores/life-shonai</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.hokusetsu-marche.com/stores/daiei-toyonaka</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.hokusetsu-marche.com/stores/satake-honan</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.hokusetsu-marche.com/stores/mandai-toyonaka-honan</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.hokusetsu-marche.com/stores/sunday-shonai-sakaemachi</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.hokusetsu-marche.com/stores/japan-toyonaka-shonai</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.hokusetsu-marche.com/stores/sugi-toyonaka-shonai</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/egg</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/milk</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/bread</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/natto</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/tofu</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/yogurt</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/banana</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/chicken-breast</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/pork-komagire</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/minced-meat</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/cabbage</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/onion</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/potato</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/carrot</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/tomato</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/items/rice</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/articles</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/articles/bottom-price-rulers</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/articles/stock-up-or-not</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/articles/points-vs-price</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/articles/seasonal-vegetables</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.hokusetsu-marche.com/articles/weekly-staples-routine</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.hokusetsu-marche.com/guide</loc>

@@ -23,6 +23,35 @@ const STORE_SLUGS = [
   "sugi-toyonaka-shonai",
 ];
 
+// 品目ページ（lib/itemPages.ts の slug と対）
+const ITEM_SLUGS = [
+  "egg",
+  "milk",
+  "bread",
+  "natto",
+  "tofu",
+  "yogurt",
+  "banana",
+  "chicken-breast",
+  "pork-komagire",
+  "minced-meat",
+  "cabbage",
+  "onion",
+  "potato",
+  "carrot",
+  "tomato",
+  "rice",
+];
+
+// 読み物（lib/articles.ts の slug と対）
+const ARTICLE_SLUGS = [
+  "bottom-price-rulers",
+  "stock-up-or-not",
+  "points-vs-price",
+  "seasonal-vegetables",
+  "weekly-staples-routine",
+];
+
 const pages = [
   { path: "/", changefreq: "daily", priority: "1.0", lastmod: today },
   ...STORE_SLUGS.map((s) => ({
@@ -31,6 +60,15 @@ const pages = [
     priority: "0.8",
     lastmod: today,
   })),
+  { path: "/items", changefreq: "daily", priority: "0.8", lastmod: today },
+  ...ITEM_SLUGS.map((s) => ({
+    path: `/items/${s}`,
+    changefreq: "daily",
+    priority: "0.7",
+    lastmod: today,
+  })),
+  { path: "/articles", changefreq: "weekly", priority: "0.6" },
+  ...ARTICLE_SLUGS.map((s) => ({ path: `/articles/${s}`, changefreq: "monthly", priority: "0.6" })),
   { path: "/guide", changefreq: "monthly", priority: "0.7" },
   { path: "/privacy", changefreq: "yearly", priority: "0.3" },
   { path: "/about", changefreq: "yearly", priority: "0.3" },

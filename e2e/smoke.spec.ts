@@ -230,3 +230,15 @@ test("AI 向けの案内（llms.txt）とサイトマップに店舗ページが
   const sitemap = await request.get("/sitemap.xml");
   expect(await sitemap.text()).toContain("/stores/life-shonai");
 });
+
+test("品目ページと読み物が開ける", async ({ page }) => {
+  await page.goto("/items/egg");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("卵の特売・底値");
+  await expect(page.getByText("卵の買い方・保存のヒント")).toBeVisible();
+  await page.goto("/items");
+  await expect(page.getByRole("link", { name: "牛乳", exact: true })).toBeVisible();
+  await page.goto("/articles");
+  await page.getByRole("link", { name: "まとめ買いで得する品・損する品" }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("まとめ買い");
+  await expect(page.getByRole("navigation", { name: "パンくずリスト" })).toContainText("読み物");
+});

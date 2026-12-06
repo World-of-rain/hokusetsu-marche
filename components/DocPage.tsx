@@ -14,6 +14,10 @@ type Props = {
   structuredData?: object[];
   /** 見出しの上の欧文キッカー */
   kicker?: string;
+  /** パンくずの中間の階層（例: 読み物の一覧） */
+  parent?: { name: string; path: string };
+  /** 見出しの下に添える小さな情報（公開日など） */
+  meta?: ReactNode;
 };
 
 // プライバシーポリシー・運営者情報・使い方ガイドなどの読み物ページ用の共通シェル。
@@ -25,6 +29,8 @@ export default function DocPage({
   children,
   structuredData,
   kicker,
+  parent,
+  meta,
 }: Props) {
   const fullTitle = `${title} | ${SITE_NAME}`;
   // パンくず（トップ → 当ページ）。検索結果のパス表示を安定させる
@@ -34,7 +40,22 @@ export default function DocPage({
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
-        { "@type": "ListItem", position: 2, name: title, item: `${SITE_URL}${path}` },
+        ...(parent
+          ? [
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: parent.name,
+                item: `${SITE_URL}${parent.path}`,
+              },
+            ]
+          : []),
+        {
+          "@type": "ListItem",
+          position: parent ? 3 : 2,
+          name: title,
+          item: `${SITE_URL}${path}`,
+        },
       ],
     },
     ...(structuredData || []),
@@ -66,13 +87,23 @@ export default function DocPage({
 
       <main id="main" className="mx-auto max-w-page px-4 sm:px-6 lg:px-10">
         <nav aria-label="パンくずリスト" className="pt-8 text-[12px] text-ink-mute">
-          <ol className="flex items-center gap-2">
+          <ol className="flex flex-wrap items-center gap-2">
             <li>
               <Link href="/" className="link-draw hover:text-ink">
                 {SITE_NAME}
               </Link>
             </li>
             <li aria-hidden="true">/</li>
+            {parent && (
+              <>
+                <li>
+                  <Link href={parent.path} className="link-draw hover:text-ink">
+                    {parent.name}
+                  </Link>
+                </li>
+                <li aria-hidden="true">/</li>
+              </>
+            )}
             <li aria-current="page" className="text-ink-soft">
               {title}
             </li>
@@ -88,6 +119,7 @@ export default function DocPage({
                 {title}
               </h1>
               <p className="mt-5 text-[14px] leading-[1.9] text-ink-mute">{description}</p>
+              {meta && <div className="mt-4 text-[12px] text-ink-mute">{meta}</div>}
             </div>
           </header>
           <div className="doc-body max-w-2xl text-[15px] leading-[2] text-ink-soft lg:col-span-7 lg:col-start-6">

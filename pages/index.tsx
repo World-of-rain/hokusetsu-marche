@@ -35,6 +35,9 @@ import DayTabs, { type Day } from "../components/DayTabs";
 import StoreDirectory from "../components/StoreDirectory";
 import HowItWorks from "../components/HowItWorks";
 import FaqList from "../components/FaqList";
+import Link from "next/link";
+import { ITEM_PAGES } from "../lib/itemPages";
+import { ARTICLES } from "../lib/articles";
 import { cleanCategoryLabel, stockOrderIndex, STOCK_CATEGORY_ORDER } from "../lib/stockCategories";
 
 // 底値カレンダーの既定表示（ユーザーが未カスタマイズのときに出す定番5品）
@@ -399,6 +402,33 @@ export default function Dashboard({ data: initialData, builtOn }: Props) {
           </div>
         </section>
 
+        {/* 品目ページへの入口（底値カレンダーのすぐ下。カレンダーの表示品目とは別） */}
+        <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-10">
+          <nav aria-label="品目から探す" className="mt-4 border-t rule pt-3">
+            <p className="text-[12px] font-bold text-ink-soft">
+              品目ごとの値段の推移と特売{" "}
+              <Link
+                href="/items"
+                className="text-ink underline decoration-persimmon/60 underline-offset-4"
+              >
+                一覧
+              </Link>
+            </p>
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {ITEM_PAGES.map((p) => (
+                <li key={p.slug}>
+                  <Link
+                    href={`/items/${p.slug}`}
+                    className="inline-block rounded-full border border-ink/20 px-3 py-1 text-[12px] font-bold text-ink-soft transition-colors hover:border-ink hover:bg-ink hover:text-paper"
+                  >
+                    {p.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+
         <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-10">
           <AdUnit slot={ADSENSE_SLOT_TOP} />
         </div>
@@ -508,6 +538,37 @@ export default function Dashboard({ data: initialData, builtOn }: Props) {
             lead="対象のスーパーとドラッグストア。店名を押すとその店の特売一覧に移ります。"
           />
           <StoreDirectory general={data.general} />
+        </section>
+
+        {/* 読み物 */}
+        <section id="articles" aria-labelledby="articles-title" className={SECTION}>
+          <SectionHead
+            id="articles-title"
+            title="読み物"
+            lead="チラシの値段の見方や、まとめ買いの考え方など。"
+            aside={
+              <Link
+                href="/articles"
+                className="text-[13px] font-bold text-ink underline decoration-persimmon/60 underline-offset-4"
+              >
+                すべての読み物
+              </Link>
+            }
+          />
+          <ul className="grid gap-x-8 border-t rule md:grid-cols-2">
+            {ARTICLES.map((a) => (
+              <li key={a.slug} className="border-b rule py-3">
+                <Link href={`/articles/${a.slug}`} className="group block">
+                  <span className="block text-[15px] font-bold text-ink group-hover:text-persimmon">
+                    {a.title}
+                  </span>
+                  <span className="mt-1 line-clamp-2 block text-[12px] leading-relaxed text-ink-mute">
+                    {a.description}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* 06 しくみ */}
