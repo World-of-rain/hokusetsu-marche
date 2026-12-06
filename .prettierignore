@@ -5,3 +5,5 @@ package-lock.json
 playwright-report/
 test-results/
 next-env.d.ts
+# 外から取り込んだスキル（原文のまま保つ）
+.claude/skills/
