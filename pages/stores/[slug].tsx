@@ -196,7 +196,7 @@ export default function StorePage({ slug, data: initialData, builtOn }: Props) {
         </header>
 
         {lows.length > 0 && (
-          <section aria-labelledby="lows-title" className="pt-20">
+          <section aria-labelledby="lows-title" className="pt-10">
             <SectionHead
               id="lows-title"
               index="01"
@@ -223,14 +223,14 @@ export default function StorePage({ slug, data: initialData, builtOn }: Props) {
         )}
 
         {picks.length > 0 && (
-          <section aria-labelledby="picks-title" className="pt-20">
+          <section aria-labelledby="picks-title" className="pt-10">
             <SectionHead
               id="picks-title"
               index={lows.length ? "02" : "01"}
               kicker="Highlights"
               title="この店の目玉品"
             />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
               {picks.map((h, i) => (
                 <HighlightCard key={i} h={h} index={i} onClick={setSelected} />
               ))}
@@ -238,7 +238,7 @@ export default function StorePage({ slug, data: initialData, builtOn }: Props) {
           </section>
         )}
 
-        <section aria-labelledby="all-title" className="pt-20">
+        <section aria-labelledby="all-title" className="pt-10">
           <SectionHead id="all-title" index="—" kicker="All deals" title="掲載中の特売品" />
           {items.length === 0 ? (
             <p className="rounded-[22px] border border-dashed border-ink/25 py-12 text-center text-[13px] text-ink-mute">

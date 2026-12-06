@@ -1,5 +1,6 @@
 import ProductImage from "./ProductImage";
 import Glyph from "./Glyph";
+import { discountRate } from "../lib/summary";
 import type { GeneralItem, SelectedItem } from "../lib/types";
 
 export type SortKey = "price" | "unit_price" | "shop" | "category";
@@ -157,7 +158,10 @@ export default function GeneralTable({
               <th scope="col" className="py-3">
                 商品名
               </th>
-              <th scope="col" className="w-24 py-3 text-right sm:w-32">
+              <th scope="col" className="hidden w-24 py-3 text-right sm:table-cell">
+                ふだん比
+              </th>
+              <th scope="col" className="w-24 py-3 text-right sm:w-28">
                 最安値
               </th>
               <th scope="col" className="hidden w-48 py-3 pl-4 text-right md:table-cell">
@@ -168,13 +172,14 @@ export default function GeneralTable({
           <tbody>
             {items.length === 0 ? (
               <tr>
-                <td colSpan={4} className="py-14 text-center text-[13px] text-ink-mute">
+                <td colSpan={5} className="py-14 text-center text-[13px] text-ink-mute">
                   対象の商品はありません
                 </td>
               </tr>
             ) : (
               items.map((item, i) => {
                 const isFavorite = favorites.includes(item.name);
+                const off = discountRate(item);
                 return (
                   <tr
                     key={i}
@@ -183,7 +188,7 @@ export default function GeneralTable({
                     }`}
                     onClick={() => onClick(item)}
                   >
-                    <td className="py-3 align-top">
+                    <td className="py-2 align-top">
                       <button
                         type="button"
                         onClick={(e) => {
@@ -203,15 +208,15 @@ export default function GeneralTable({
                         {isFavorite ? "★" : "☆"}
                       </button>
                     </td>
-                    <td className="py-3 pr-2">
-                      <div className="flex items-center gap-3">
+                    <td className="py-2 pr-2">
+                      <div className="flex items-center gap-2.5">
                         <ProductImage
                           name={item.name}
                           category={item.category}
                           icon={item.icon}
                           photoUrl={item.photo_url}
                           width={120}
-                          className="h-11 w-11 shrink-0 rounded-xl border rule"
+                          className="h-9 w-9 shrink-0 rounded-lg border rule"
                         />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
@@ -234,13 +239,14 @@ export default function GeneralTable({
                               </span>
                             )}
                           </div>
-                          <div className="mt-0.5 text-[11px] text-ink-mute">
-                            <span className="md:hidden">{item.shop}</span>
+                          <div className="mt-0.5 flex flex-wrap gap-x-2 text-[11px] text-ink-mute">
+                            <span className="font-bold text-ink-soft md:hidden">{item.shop}</span>
                             {!item.is_one_day_sale && item.sale_end_date && (
-                              <span>
-                                <span className="md:hidden"> ・ </span>
-                                {item.sale_end_date}
-                              </span>
+                              <span>{item.sale_end_date}</span>
+                            )}
+                            {item.purchase_condition && <span>{item.purchase_condition}</span>}
+                            {item.category && (
+                              <span className="hidden md:inline">{item.category}</span>
                             )}
                           </div>
                           {item.warning && currentTab === "today" && (
@@ -251,18 +257,37 @@ export default function GeneralTable({
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 text-right align-top">
-                      <span className="num text-[1.6rem] leading-none text-persimmon">
+                    <td className="hidden py-2 text-right align-top sm:table-cell">
+                      {off > 0 ? (
+                        <>
+                          <span className="block text-[13px] font-bold text-leaf-deep">
+                            −{off}%
+                          </span>
+                          <span className="block text-[10px] text-ink-mute">
+                            ふだん {item.avg_price}円
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-[11px] text-ink-mute">—</span>
+                      )}
+                    </td>
+                    <td className="py-2 text-right align-top">
+                      <span className="num text-[1.45rem] leading-none text-persimmon">
                         {item.price}
                         <span className="font-sans text-[11px] font-bold">円</span>
                       </span>
+                      {off > 0 && (
+                        <span className="mt-0.5 block text-[10px] font-bold leading-tight text-leaf-deep sm:hidden">
+                          ふだん比 −{off}%
+                        </span>
+                      )}
                       {item.unit_price_text && (
-                        <span className="mt-1 block text-[10px] leading-tight text-ink-mute">
+                        <span className="mt-0.5 block text-[10px] leading-tight text-ink-mute">
                           {item.unit_price_text}
                         </span>
                       )}
                     </td>
-                    <td className="hidden py-3 pl-4 text-right align-top text-[12px] font-bold text-ink-soft md:table-cell">
+                    <td className="hidden py-2 pl-4 text-right align-top text-[12px] font-bold text-ink-soft md:table-cell">
                       {item.shop}
                     </td>
                   </tr>

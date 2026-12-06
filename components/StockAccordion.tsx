@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import FoodIcon from "./FoodIcon";
 import ProductImage from "./ProductImage";
 import { cleanCategoryLabel, stockCategoryIcon } from "../lib/stockCategories";
+import { discountRate } from "../lib/summary";
 import type { SelectedItem, StockGroup } from "../lib/types";
 
 type Props = {
@@ -15,7 +16,7 @@ type Props = {
   emptyMessage?: string;
 };
 
-// ストック・まとめ買い品のカテゴリ別の引き出し。紙面の索引のように番号と罫線で並べる
+// ストック・まとめ買い品のカテゴリ別の引き出し。閉じたままでも、いちばんの買い得を1つ見せる
 export default function StockAccordion({
   stocks,
   openIdx,
@@ -37,6 +38,10 @@ export default function StockAccordion({
           const hasItem = s.items.length > 0;
           const isOpen = openIdx === i;
           const catLabel = cleanCategoryLabel(s.cat);
+          // 閉じたままでも、そのカテゴリのいちばんの買い得を1つ見せる
+          const best = [...s.items].sort(
+            (a, b) => discountRate(b) - discountRate(a) || a.price - b.price
+          )[0];
           return (
             <li
               key={i}
@@ -48,20 +53,17 @@ export default function StockAccordion({
                 type="button"
                 onClick={() => hasItem && onToggle(i)}
                 aria-expanded={isOpen}
-                className={`group flex w-full items-center gap-3 py-4 text-left transition-colors md:gap-4 ${
+                className={`group flex w-full items-center gap-3 pb-1 pt-3 text-left transition-colors md:gap-4 ${
                   hasItem ? "hover:text-persimmon" : "cursor-not-allowed opacity-50"
                 }`}
               >
-                <span className="num hidden w-8 text-sm text-ink-mute sm:inline">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
                 <FoodIcon
                   name={catLabel}
                   icon={stockCategoryIcon(catLabel)}
-                  className="h-11 w-11 shrink-0 rounded-xl"
+                  className="h-9 w-9 shrink-0 rounded-xl"
                   padClassName="p-[16%]"
                 />
-                <span className="phrase min-w-0 font-display text-lg leading-tight text-ink group-hover:text-persimmon sm:text-xl md:text-2xl">
+                <span className="phrase min-w-0 font-display text-lg leading-tight text-ink group-hover:text-persimmon md:text-xl">
                   {catLabel}
                 </span>
                 <span className="ml-auto flex shrink-0 items-center gap-2 md:gap-3">
@@ -84,6 +86,28 @@ export default function StockAccordion({
                   )}
                 </span>
               </button>
+              {best && !isOpen && (
+                <button
+                  type="button"
+                  onClick={() => onClick(best)}
+                  className="mb-2.5 ml-11 flex w-[calc(100%-2.75rem)] items-baseline gap-2 rounded-lg px-2 py-1 text-left text-[12px] hover:bg-paper-light md:ml-[3.25rem] md:w-[calc(100%-3.25rem)]"
+                >
+                  <span className="hidden shrink-0 text-[10px] font-bold text-ink-mute sm:inline">
+                    いちばんの買い得
+                  </span>
+                  <span className="min-w-0 truncate font-bold text-ink">{best.name}</span>
+                  <span className="hidden shrink-0 text-ink-mute sm:inline">{best.shop}</span>
+                  {discountRate(best) > 0 && (
+                    <span className="shrink-0 font-bold text-leaf-deep">
+                      −{discountRate(best)}%
+                    </span>
+                  )}
+                  <span className="num ml-auto shrink-0 text-[1.05rem] leading-none text-persimmon">
+                    {best.price.toLocaleString("ja-JP")}
+                    <span className="font-sans text-[10px] font-bold">円</span>
+                  </span>
+                </button>
+              )}
               <div
                 className="grid transition-[grid-template-rows] duration-500 ease-out"
                 style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}

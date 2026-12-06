@@ -29,7 +29,6 @@ import StockAccordion from "../components/StockAccordion";
 import HighlightCard from "../components/HighlightCard";
 import GeneralTable, { type SortKey } from "../components/GeneralTable";
 import Hero from "../components/Hero";
-import Ticker from "../components/Ticker";
 import SectionHead from "../components/SectionHead";
 import SectionPicker from "../components/SectionPicker";
 import DayTabs, { type Day } from "../components/DayTabs";
@@ -55,7 +54,7 @@ type Props = {
   builtOn: string;
 };
 
-const SECTION = "mx-auto max-w-page px-4 pt-20 sm:px-6 md:pt-28 lg:px-10";
+const SECTION = "mx-auto max-w-page px-4 pt-10 sm:px-6 md:pt-14 lg:px-10";
 
 export default function Dashboard({ data: initialData, builtOn }: Props) {
   // ビルド時データを初期表示し、表示後にKV（Pages Function）の最新データへ差し替える
@@ -97,18 +96,22 @@ export default function Dashboard({ data: initialData, builtOn }: Props) {
 
   const summary = useMemo(() => buildSummary(data, longJa(today)), [data, today]);
 
-  // 流れる帯: 今日の特売を値引きの大きい順に
-  const tickerItems = useMemo(
+  // 今日の相場表: 今日の特売を、ふだんの平均からの値引きが大きい順に。先頭は今日の一押し
+  const todayDeals = useMemo(
     () =>
       [
-        ...data.general.filter((g) => g.day === "today"),
         ...data.highlights.filter((h) => h.day === "today"),
-      ]
-        .filter((g, i, all) => all.findIndex((x) => x.name === g.name && x.shop === g.shop) === i)
-        .sort((a, b) => discountRate(b) - discountRate(a))
-        .slice(0, 24),
+        ...data.general.filter((g) => g.day === "today"),
+      ].filter((g, i, all) => all.findIndex((x) => x.name === g.name && x.shop === g.shop) === i),
     [data.general, data.highlights]
   );
+  const board = useMemo(() => {
+    const pick = summary.topPick;
+    const rest = todayDeals
+      .filter((g) => !(pick && g.name === pick.name && g.shop === pick.shop))
+      .sort((a, b) => discountRate(b) - discountRate(a) || b.bonus_points - a.bonus_points);
+    return (pick ? [pick, ...rest] : rest).slice(0, 8);
+  }, [todayDeals, summary.topPick]);
 
   const filteredHighlights = useMemo(
     // 今週タブでは目玉品は今日・明日分をまとめて表示する
@@ -355,19 +358,18 @@ export default function Dashboard({ data: initialData, builtOn }: Props) {
           dateLong={longJa(today)}
           weekEn={weekEn(today)}
           updated={data.lastUpdated}
+          board={board}
+          todayTotal={todayDeals.length}
           onOpen={setSelectedItem}
         />
-        <Ticker items={tickerItems} />
 
         {/* 01 底値カレンダー */}
         <section id="calendar" aria-labelledby="calendar-title" className={SECTION}>
           <SectionHead
             id="calendar-title"
-            index="01"
-            kicker="Bottom price calendar"
             eyebrow="毎日の必需品"
             title="1週間底値カレンダー"
-            lead="卵・牛乳・食パンなどの定番品が、今週いつ・どの店で一番安いか。柿色の札が今週の底値です。日付のマスを押すと、その日の詳細が開きます。"
+            lead="定番品が今週いつ・どの店で一番安いか。柿色が今週の底値。マスを押すと詳細が開きます。"
           />
           {dailyOptions.length > 0 && (
             <SectionPicker
@@ -405,15 +407,13 @@ export default function Dashboard({ data: initialData, builtOn }: Props) {
         <section id="picks" aria-labelledby="picks-title" className={SECTION}>
           <SectionHead
             id="picks-title"
-            index="02"
-            kicker="Today's highlights"
             eyebrow="見落とし厳禁！"
             title="エリア最高目玉品"
-            lead="ふだんの平均価格から大きく下がった、今日・明日だけの目玉品。"
+            lead="ふだんの平均から大きく下がった、今日・明日だけの品。"
             aside={dayTabs}
           />
           {filteredHighlights.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
               {filteredHighlights.map((h, i) => (
                 <HighlightCard
                   key={`${h.name}-${h.shop}-${i}`}
@@ -434,8 +434,6 @@ export default function Dashboard({ data: initialData, builtOn }: Props) {
         <section id="stock" aria-labelledby="stock-title" className={SECTION}>
           <SectionHead
             id="stock-title"
-            index="03"
-            kicker="Stock up"
             eyebrow="日持ちする品は、安い週に"
             title={
               <>
@@ -444,7 +442,7 @@ export default function Dashboard({ data: initialData, builtOn }: Props) {
                 まとめ買いのチャンス
               </>
             }
-            lead="お米・調味料・飲料・お酒など、買い溜めに向く品をカテゴリごとに。"
+            lead="お米・調味料・飲料・お酒など、買い溜めに向く品。"
           />
           <StockAccordion
             stocks={visibleStocks}
@@ -471,11 +469,9 @@ export default function Dashboard({ data: initialData, builtOn }: Props) {
         <section id="list" aria-labelledby="list-title" className={SECTION}>
           <SectionHead
             id="list-title"
-            index="04"
-            kicker="All deals"
             eyebrow={`${dayName}の特売をすべて`}
             title="総合特売リスト"
-            lead="商品名で探す・店やジャンルで絞る・安い順に並べる。☆を押すとお気に入りとして先頭に固定されます。"
+            lead="探す・絞る・並べ替える。☆でお気に入りを先頭に固定します。"
             aside={dayTabs}
           />
           <GeneralTable
@@ -507,29 +503,22 @@ export default function Dashboard({ data: initialData, builtOn }: Props) {
         <section id="stores" aria-labelledby="stores-title" className={SECTION}>
           <SectionHead
             id="stores-title"
-            index="05"
-            kicker="Stores"
             eyebrow="お近くの店から"
             title="店舗から探す"
-            lead="豊中市 庄内・服部エリアの対象スーパーとドラッグストア。店ごとの特売一覧と、公式チラシへのリンクをまとめています。"
+            lead="対象のスーパーとドラッグストア。店名を押すとその店の特売一覧に移ります。"
           />
           <StoreDirectory general={data.general} />
         </section>
 
         {/* 06 しくみ */}
         <section id="how" aria-labelledby="how-title" className={SECTION}>
-          <SectionHead
-            id="how-title"
-            index="06"
-            kicker="How it works"
-            title="毎朝の紙面ができるまで"
-          />
+          <SectionHead id="how-title" title="毎朝の紙面ができるまで" />
           <HowItWorks />
         </section>
 
         {/* 07 よくある質問 */}
         <section id="faq" aria-labelledby="faq-title" className={SECTION}>
-          <SectionHead id="faq-title" index="07" kicker="FAQ" title="よくある質問" />
+          <SectionHead id="faq-title" title="よくある質問" />
           <FaqList />
         </section>
       </main>

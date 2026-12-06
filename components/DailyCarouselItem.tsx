@@ -36,7 +36,8 @@ function toSelected(item: DailyItem, s: ScheduleItem | undefined, comment: strin
   };
 }
 
-// 底値カレンダーの1行（品目 × 7日）。底値の日は柿色の札で塗り、買い時の一言を添える
+// 底値カレンダーの1行（品目 × 7日）。底値の日は柿色の札で塗る。
+// 品名の横に「ふだんの値段」と「買い時」を添え、日のマスは小さくして1週間を1行に収める
 export default function DailyCarouselItem({ item, onClick, index = 0 }: Props) {
   const todaySlot = item.schedule.find((s) => s.day.includes("今日"));
   const tomorrowSlot = item.schedule.find((s) => s.day.includes("明日"));
@@ -58,135 +59,153 @@ export default function DailyCarouselItem({ item, onClick, index = 0 }: Props) {
         : { glyph: "calendar", label: `${dayPhrase(adviceSlot.day)}が狙い目` };
 
   const adviceText = adviceSlot?.advice || "今週の底値曜日をチェックして計画的に購入しましょう。";
+  // 今日買うのと底値の日に買うのとの差（今日の値段が無ければ出さない）
+  const wait =
+    todaySlot && todaySlot.price > 0 && firstMinSlot && !todaySlot.isMin
+      ? todaySlot.price - firstMinSlot.price
+      : 0;
 
   return (
     <article
       data-reveal
-      data-reveal-delay={String(Math.min(index, 5) * 0.06)}
-      className="grid gap-4 border-b rule py-6 last:border-b-0 md:grid-cols-[15rem_1fr] md:gap-8"
+      data-reveal-delay={String(Math.min(index, 5) * 0.04)}
+      className="grid gap-2 border-b rule py-3 last:border-b-0 md:grid-cols-[13rem_1fr] md:gap-6"
     >
-      <div className="flex items-start gap-3 md:block">
+      <div className="flex items-center gap-2.5 md:items-start">
         <button
           type="button"
           onClick={() => onClick(toSelected(item, firstMinSlot, adviceText))}
-          className="group flex items-center gap-3 text-left"
+          className="group flex min-w-0 items-center gap-2.5 text-left"
         >
           <ProductImage
             name={item.name}
             icon={item.icon}
             photoUrl={item.photo_url}
-            width={160}
-            className="h-14 w-14 shrink-0 rounded-2xl border rule transition-transform duration-500 ease-out group-hover:-rotate-3 md:h-16 md:w-16"
+            width={120}
+            className="h-10 w-10 shrink-0 rounded-xl border rule md:h-12 md:w-12"
           />
           <span className="min-w-0">
             <span className="flex flex-wrap items-center gap-1.5">
-              <h3 className="font-display text-2xl leading-none text-ink group-hover:text-persimmon md:text-[1.7rem]">
+              <h3 className="font-display text-[1.25rem] leading-none text-ink group-hover:text-persimmon">
                 {item.name}
               </h3>
               {item.is_new && (
-                <span className="rounded-full bg-mustard px-2 py-0.5 text-[10px] font-bold text-ink">
+                <span className="rounded bg-mustard px-1.5 py-0.5 text-[10px] font-bold leading-none text-ink">
                   NEW
                 </span>
               )}
               {bonusPoints > 0 && (
-                <span className="rounded-full bg-plum px-2 py-0.5 text-[10px] font-bold text-white">
+                <span className="rounded bg-plum px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
                   +{bonusPoints}pt
                 </span>
               )}
             </span>
-            {item.sale_end_date && (
-              <span className="mt-1.5 block text-[12px] text-ink-mute">{item.sale_end_date}</span>
-            )}
+            <span className="mt-1 block text-[11px] text-ink-mute">
+              {item.avg_price > 0 && <>ふだん {item.avg_price}円</>}
+              {item.avg_price > 0 && item.sale_end_date && " ・ "}
+              {item.sale_end_date}
+            </span>
           </span>
         </button>
         {adviceSlot && (
-          <p className="ml-auto max-w-[11rem] text-[12px] leading-relaxed text-leaf-deep md:ml-0 md:mt-4 md:max-w-none">
-            <span className="flex items-center gap-1 font-bold">
-              <Glyph name={advice.glyph} className="h-3.5 w-3.5 shrink-0" />
+          <p className="ml-auto shrink-0 text-right text-[11px] leading-snug text-leaf-deep md:hidden">
+            <span className="flex items-center justify-end gap-1 font-bold">
+              <Glyph name={advice.glyph} className="h-3 w-3 shrink-0" />
               {advice.label}
             </span>
-            <span className="text-ink-soft">{adviceText}</span>
+            {wait > 0 && <span className="text-ink-soft">今日より{wait}円安い</span>}
           </p>
         )}
       </div>
 
-      <div className="no-sb -mx-4 overflow-x-auto px-4 pt-3 md:mx-0 md:px-0">
-        <ol className="grid auto-cols-[minmax(5.75rem,1fr)] grid-flow-col gap-2">
-          {item.schedule.map((s, i) => {
-            const has = s.price > 0;
-            const multi = has && s.offers && s.offers.length > 1;
-            return (
-              <li key={i}>
-                <button
-                  type="button"
-                  disabled={!has}
-                  onClick={() => has && onClick(toSelected(item, s, s.advice || ""))}
-                  className={`relative flex h-full min-h-[7.5rem] w-full flex-col rounded-2xl border p-3 text-left transition-all duration-300 ease-out ${
-                    s.isMin
-                      ? "border-persimmon bg-persimmon text-white shadow-lift"
-                      : has
-                        ? "border-ink/15 bg-paper-light hover:-translate-y-0.5 hover:border-ink hover:shadow-card"
-                        : "border-dashed border-ink/20 bg-transparent text-ink-mute"
-                  }`}
-                >
-                  <span
-                    className={`text-[11px] font-bold tracking-wider ${s.isMin ? "text-white/85" : "text-ink-mute"}`}
+      <div className="min-w-0">
+        {adviceSlot && (
+          <p className="mb-1.5 hidden items-center gap-1.5 text-[12px] text-leaf-deep md:flex">
+            <Glyph name={advice.glyph} className="h-3.5 w-3.5 shrink-0" />
+            <span className="font-bold">{advice.label}</span>
+            {wait > 0 && <span className="text-ink-soft">（今日より{wait}円安い）</span>}
+          </p>
+        )}
+        <div className="no-sb -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+          <ol className="grid auto-cols-[minmax(3.6rem,1fr)] grid-flow-col gap-1">
+            {item.schedule.map((s, i) => {
+              const has = s.price > 0;
+              const offers = has && s.offers && s.offers.length > 1 ? s.offers : null;
+              return (
+                <li key={i}>
+                  <button
+                    type="button"
+                    disabled={!has}
+                    onClick={() => has && onClick(toSelected(item, s, s.advice || ""))}
+                    aria-label={has ? undefined : `${s.day} 特売なし`}
+                    className={`flex h-full min-h-[3.9rem] w-full flex-col rounded-lg border px-1.5 py-1 text-left transition-colors ${
+                      s.isMin
+                        ? "border-persimmon bg-persimmon text-white"
+                        : has
+                          ? "border-ink/15 bg-paper-light hover:border-ink"
+                          : "border-dashed border-ink/15 bg-transparent text-ink-mute"
+                    }`}
                   >
-                    {s.day}
-                  </span>
-                  {has ? (
-                    multi ? (
-                      <span className="mt-auto space-y-1">
-                        {s.offers.map((o, oi) => (
-                          <span key={oi} className="block">
-                            <span
-                              className={`num block whitespace-nowrap text-[1.2rem] leading-none ${
-                                s.isMin
-                                  ? "text-white"
-                                  : o.price === s.price
-                                    ? "text-persimmon"
-                                    : "text-ink"
-                              }`}
-                            >
-                              {o.price}
-                              <span className="ml-0.5 font-sans text-[10px] font-bold">円</span>
-                            </span>
-                            <span
-                              className={`block truncate text-[10px] ${s.isMin ? "text-white/80" : "text-ink-mute"}`}
-                            >
-                              {o.shop}
-                            </span>
-                          </span>
-                        ))}
-                      </span>
-                    ) : (
-                      <span className="mt-auto">
-                        <span
-                          className={`num block whitespace-nowrap text-[1.6rem] leading-none md:text-[1.8rem] ${s.isMin ? "text-white" : "text-ink"}`}
-                        >
-                          {s.price}
-                          <span className="ml-0.5 font-sans text-[11px] font-bold">円</span>
-                        </span>
-                        <span
-                          className={`mt-1 block truncate text-[10px] ${s.isMin ? "text-white/85" : "text-ink-mute"}`}
-                        >
-                          {s.shop}
-                        </span>
-                      </span>
-                    )
-                  ) : (
-                    <span className="mt-auto num text-2xl leading-none text-ink/25">—</span>
-                  )}
-                  {s.isMin && (
-                    <span className="absolute -top-2.5 right-2 rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold tracking-wider text-paper">
-                      ★最安値
+                    <span
+                      className={`whitespace-nowrap text-[10px] font-bold ${s.isMin ? "text-white/90" : "text-ink-mute"}`}
+                    >
+                      {s.isMin && "★"}
+                      {s.day}
                     </span>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+                    {has ? (
+                      offers ? (
+                        <span className="mt-auto space-y-0.5">
+                          {offers.slice(0, 2).map((o, oi) => (
+                            <span key={oi} className="block">
+                              <span
+                                className={`num block whitespace-nowrap text-[0.95rem] leading-none ${
+                                  s.isMin
+                                    ? "text-white"
+                                    : o.price === s.price
+                                      ? "text-persimmon"
+                                      : "text-ink"
+                                }`}
+                              >
+                                {o.price}
+                                <span className="ml-0.5 font-sans text-[9px] font-bold">円</span>
+                              </span>
+                              <span
+                                className={`block truncate text-[9px] leading-tight ${s.isMin ? "text-white/85" : "text-ink-mute"}`}
+                              >
+                                {o.shop}
+                              </span>
+                            </span>
+                          ))}
+                          {offers.length > 2 && (
+                            <span className="block text-[9px] text-ink-mute">
+                              ほか{offers.length - 2}店
+                            </span>
+                          )}
+                        </span>
+                      ) : (
+                        <span className="mt-auto">
+                          <span
+                            className={`num block whitespace-nowrap text-[1.15rem] leading-none ${s.isMin ? "text-white" : "text-ink"}`}
+                          >
+                            {s.price}
+                            <span className="ml-0.5 font-sans text-[9px] font-bold">円</span>
+                          </span>
+                          <span
+                            className={`mt-0.5 block truncate text-[9px] leading-tight ${s.isMin ? "text-white/90" : "text-ink-mute"}`}
+                          >
+                            {s.shop}
+                          </span>
+                        </span>
+                      )
+                    ) : (
+                      <span className="mt-auto num text-lg leading-none text-ink/25">—</span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </div>
     </article>
   );
