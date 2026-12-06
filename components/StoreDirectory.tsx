@@ -1,76 +1,64 @@
 import Link from "next/link";
 import { STORE_LINKS, isSameStore } from "../lib/storeLinks";
+import { discountRate } from "../lib/summary";
 import type { GeneralItem } from "../lib/types";
 
-// 店舗の索引。チェーン名を明朝で大きく、今週の掲載数と、店舗ページ・公式チラシへの導線を置く
+// 店舗の索引。1店1行で、今週の掲載数・その店のいちばんの買い得・店舗ページと公式チラシへの導線を並べる
 export default function StoreDirectory({ general }: { general: GeneralItem[] }) {
   return (
-    <ul className="grid gap-px overflow-hidden rounded-[22px] border border-ink/15 bg-ink/15 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="border-t rule-strong">
       {STORE_LINKS.map((s, i) => {
-        const count = general.filter((g) => isSameStore(g.shop, s)).length;
+        const items = general.filter((g) => isSameStore(g.shop, s));
+        const best = [...items].sort(
+          (a, b) => discountRate(b) - discountRate(a) || a.price - b.price
+        )[0];
         const branch = s.name.replace(s.chain, "").trim();
         return (
           <li
             key={s.slug}
-            className="bg-paper"
             data-reveal
-            data-reveal-delay={String((i % 4) * 0.06)}
+            data-reveal-delay={String(Math.min(i, 6) * 0.04)}
+            className="group relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b rule py-3 transition-colors hover:bg-paper-light sm:grid-cols-[12rem_5rem_1fr_auto]"
           >
-            <div className="group relative flex h-full flex-col p-6 transition-colors duration-500 hover:bg-paper-light">
-              <p className="num text-sm text-ink-mute">{String(i + 1).padStart(2, "0")}</p>
-              <h3 className="mt-3 font-display text-[1.9rem] leading-none text-ink">
-                <Link
-                  href={`/stores/${s.slug}`}
-                  className="after:absolute after:inset-0 hover:text-persimmon focus:outline-none"
-                >
+            <h3 className="min-w-0">
+              <Link
+                href={`/stores/${s.slug}`}
+                className="after:absolute after:inset-0 focus:outline-none"
+              >
+                <span className="font-display text-[1.25rem] leading-none text-ink group-hover:text-persimmon">
                   {s.chain}
-                </Link>
-              </h3>
-              <p className="mt-2 text-[13px] font-bold text-ink-soft">{branch}</p>
-              <p className="mt-6 flex items-baseline gap-1.5">
-                <span className="num text-4xl leading-none text-ink">{count}</span>
-                <span className="text-[12px] text-ink-mute">品を掲載中</span>
-              </p>
-              <div className="relative z-10 mt-5 flex items-center justify-between border-t border-dashed border-ink/20 pt-4 text-[12px] font-bold">
-                <Link href={`/stores/${s.slug}`} className="link-draw text-ink">
-                  この店の特売 →
-                </Link>
-                <a
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link-draw text-ink-mute hover:text-ink"
-                >
-                  公式チラシ ↗
-                </a>
-              </div>
-            </div>
+                </span>
+              </Link>
+              <span className="ml-1.5 text-[12px] font-bold text-ink-soft">{branch}</span>
+            </h3>
+            <p className="text-right text-[11px] text-ink-mute sm:text-left">
+              <span className="num text-[1.2rem] text-ink">{items.length}</span> 品
+            </p>
+            <p className="col-span-2 min-w-0 truncate text-[12px] text-ink-soft sm:col-span-1">
+              {best ? (
+                <>
+                  <span className="text-[10px] font-bold text-ink-mute">いちばんの買い得 </span>
+                  <span className="font-bold text-ink">{best.name}</span>{" "}
+                  <span className="num text-persimmon">{best.price.toLocaleString("ja-JP")}円</span>
+                  {discountRate(best) > 0 && (
+                    <span className="font-bold text-leaf-deep"> −{discountRate(best)}%</span>
+                  )}
+                </>
+              ) : (
+                <span className="text-ink-mute">いま掲載中の特売はありません</span>
+              )}
+            </p>
+            <a
+              href={s.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative z-10 hidden text-[12px] font-bold text-ink-mute hover:text-ink sm:block"
+            >
+              公式チラシ ↗
+            </a>
           </li>
         );
       })}
-      {STORE_LINKS.length % 4 !== 0 && (
-        <li
-          className="hidden bg-ink text-paper lg:block"
-          style={{
-            gridColumn: `span ${4 - (STORE_LINKS.length % 4)} / span ${4 - (STORE_LINKS.length % 4)}`,
-          }}
-        >
-          <a href="#list" className="group flex h-full flex-col justify-between p-6">
-            <p className="text-[11px] font-bold tracking-[0.2em] text-paper/50">ALL STORES</p>
-            <p className="font-display text-[1.9rem] leading-tight">
-              全店の特売を、
-              <br />
-              ひとつの表で。
-            </p>
-            <span className="text-[12px] font-bold">
-              総合特売リストへ{" "}
-              <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-                →
-              </span>
-            </span>
-          </a>
-        </li>
-      )}
     </ul>
   );
 }
