@@ -1,4 +1,5 @@
 import { DashboardResponseSchema, type DashboardData } from "./types";
+import { DEFAULT_AREA, SITE_URL } from "./site";
 
 // ビルド中は同じデータを何度も取りにいかない（トップと店舗別ページで共有する）。
 // バックエンドの応答は1分を超えることがあるので、ページごとに取ると書き出しが長くなる
@@ -9,8 +10,18 @@ export function fetchSaleData(): Promise<DashboardData | null> {
   return cached;
 }
 
+// API_URL が無いときの取り先。Cloudflare Pages の組み立て（CF_PAGES=1）では、サイト自身の
+// Pages Function（KV の最新データ）から取る。以前は localhost に向いていて、Cloudflare の設定に
+// API_URL が無いあいだ、公開した HTML が空の見本のままだった（AdSense の審査で「価値の低い
+// コンテンツ」とされた一因）。手元の開発では従来どおり localhost のバックエンドを見る
+function defaultApiUrl(): string {
+  return process.env.CF_PAGES === "1"
+    ? `${SITE_URL}/api/prices/${DEFAULT_AREA}`
+    : `http://localhost:8000/api/prices/${DEFAULT_AREA}`;
+}
+
 async function fetchSaleDataOnce(): Promise<DashboardData | null> {
-  const apiUrl = process.env.API_URL || "http://localhost:8000/api/prices/shonai";
+  const apiUrl = process.env.API_URL || defaultApiUrl();
 
   try {
     const res = await fetch(apiUrl, {

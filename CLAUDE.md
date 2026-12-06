@@ -80,10 +80,11 @@ KV へは NAS 側が抽出完了ごと・毎朝5時に書き込むので、**デ
 
 ### 環境変数
 
-ビルド時: `API_URL`、`ALLOW_EMPTY_DATA`、`NEXT_PUBLIC_SITE_URL`（sitemap・構造化データ）、`NEXT_PUBLIC_DEFAULT_AREA`、`NEXT_PUBLIC_ADSENSE_*`、`NEXT_PUBLIC_CONTACT_EMAIL`。
+ビルド時: `API_URL`（Cloudflare Pages では本番に `https://www.hokusetsu-marche.com/api/prices/shonai` を設定。無いときも Cloudflare の組み立てではサイト自身の KV から取る。**空のままだと公開 HTML が見本のままになり、検索や AdSense の審査に中身が見えない**）、`ALLOW_EMPTY_DATA`、`NEXT_PUBLIC_SITE_URL`（sitemap・構造化データ）、`NEXT_PUBLIC_DEFAULT_AREA`、`NEXT_PUBLIC_ADSENSE_*`、`NEXT_PUBLIC_CONTACT_EMAIL`。
 
 ## 補足
 
+- `public/ads.txt` は AdSense の販売者の宣言（`lib/site.ts` の `ADSENSE_CLIENT` と同じ pub ID）
 - `public/icons/` と `public/og-image.png` は `scripts/generate-assets.mjs` で生成してコミットした成果物
 - Dependabot はマイナー・パッチを週1でまとめて PR にする（メジャーは対象外）
 - バックエンドの現状・運用・制約は smart_pantry の `HANDOVER.md` / `OPERATIONS.md` にある。この環境からは公開サイト `hokusetsu-marche.com` に繋がらない（プロキシが 403）
