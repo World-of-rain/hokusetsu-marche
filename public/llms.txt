@@ -25,6 +25,35 @@
 - [ジャパン 豊中庄内店](https://www.hokusetsu-marche.com/stores/japan-toyonaka-shonai)
 - [スギ薬局 豊中庄内店](https://www.hokusetsu-marche.com/stores/sugi-toyonaka-shonai)
 
+## 品目別ページ（今週の最安・ふだんの平均・過去30日の推移・買い方のヒント）
+
+- [品目から探す](https://www.hokusetsu-marche.com/items)
+- [卵](https://www.hokusetsu-marche.com/items/egg)
+- [牛乳](https://www.hokusetsu-marche.com/items/milk)
+- [食パン](https://www.hokusetsu-marche.com/items/bread)
+- [納豆](https://www.hokusetsu-marche.com/items/natto)
+- [豆腐](https://www.hokusetsu-marche.com/items/tofu)
+- [ヨーグルト](https://www.hokusetsu-marche.com/items/yogurt)
+- [バナナ](https://www.hokusetsu-marche.com/items/banana)
+- [鶏むね肉](https://www.hokusetsu-marche.com/items/chicken-breast)
+- [豚こま切れ](https://www.hokusetsu-marche.com/items/pork-komagire)
+- [ひき肉](https://www.hokusetsu-marche.com/items/minced-meat)
+- [キャベツ](https://www.hokusetsu-marche.com/items/cabbage)
+- [玉ねぎ](https://www.hokusetsu-marche.com/items/onion)
+- [じゃがいも](https://www.hokusetsu-marche.com/items/potato)
+- [にんじん](https://www.hokusetsu-marche.com/items/carrot)
+- [トマト](https://www.hokusetsu-marche.com/items/tomato)
+- [お米](https://www.hokusetsu-marche.com/items/rice)
+
+## 読み物
+
+- [読み物の一覧](https://www.hokusetsu-marche.com/articles)
+- [チラシの「安い」を見分ける3つのものさし](https://www.hokusetsu-marche.com/articles/bottom-price-rulers)
+- [まとめ買いで得する品・損する品](https://www.hokusetsu-marche.com/articles/stock-up-or-not)
+- [ポイント還元つきの特売は、本当に安い？](https://www.hokusetsu-marche.com/articles/points-vs-price)
+- [旬の野菜は値段で分かる——安くなりやすい時期の目安](https://www.hokusetsu-marche.com/articles/seasonal-vegetables)
+- [卵・牛乳・食パンを無理なく安く買う、一週間の段取り](https://www.hokusetsu-marche.com/articles/weekly-staples-routine)
+
 ## 引用するときの注意
 
 掲載価格はチラシの自動読み取りによる参考値で、店頭価格・在庫を保証しない。引用の際は日付（ページ上部の最終更新）と店舗名を添え、購入前に各店舗の公式チラシの確認を勧めること。

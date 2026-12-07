@@ -61,6 +61,10 @@ KV へは NAS 側が抽出完了ごと・毎朝5時に書き込むので、**デ
 
 - `pages/index.tsx` … トップ（「まちの朝市新聞」の紙面）。1面（日付欄に掲載数・小さめの題字・**今日の相場表**＝今日の特売をふだん比の大きい順に8品、先頭が一押し・本日のまとめ）→ 底値カレンダー `daily` → 目玉品 `highlights` → ストック `stocks` → 総合リスト `general` → 店舗の索引 → しくみ → よくある質問。画面から読める情報を多くする方針で、見出しは1行・カードは小さく（目玉品はスマホで2列）、ふだん比（`avg_price` からの値下がり）・期限・ポイント・購入条件を各所に出す。「今日・明日・今週」の切り替え（`DayTabs`）は目玉品と総合リストに同じ状態で2つ置く
 - `pages/stores/[slug].tsx` … 店舗別ページ（`lib/storeLinks.ts` の `slug`）。その店の底値・目玉品・日別の特売一覧。ビルド時のデータで書き出し、表示後に KV の最新データへ差し替える。店舗を足すときは `STORE_LINKS` と `scripts/gen-sitemap.mjs` の `STORE_SLUGS` の両方に足す
+- `pages/items/[slug].tsx` … 品目ページ（卵・牛乳など16品目。定義と人が書いた買い方のヒントは `lib/itemPages.ts`、数字と文章は `lib/itemSummary.ts` がデータから作る）。今週の最安・ふだんの平均・30日の最安・底値カレンダー・過去30日の推移・掲載中の特売。`pages/items/index.tsx` が一覧。品目を足すときは `ITEM_PAGES`・`scripts/gen-sitemap.mjs` の `ITEM_SLUGS`・`public/llms.txt` に足す
+- `pages/articles/[slug].tsx` … 読み物（本文は `lib/articles.ts`）。値段の数字や店ごとの決まりなど、確かめられない事実は書かない。記事を足すときは `ARTICLES`・`ARTICLE_SLUGS`・`public/llms.txt` に足す
+- 店舗の紹介（`lib/storeLinks.ts` の `intro`・`facts`）は依頼者から聞いた事実だけを書く。無ければ「お店について」を出さない。店舗ページの「この店の特売の傾向」はデータから集計する
+- AdSense の審査で「価値の低いコンテンツ」とされた（2026-12）。対策として、公開 HTML へのデータの焼き込みを直し（`API_URL`）、品目ページと読み物を足した
 - `about` / `guide` / `privacy` は `components/DocPage.tsx`、見つからないページは `pages/404.tsx`
 - 表示設定などの端末ごとの保存は `lib/useLocalStorage.ts`
 

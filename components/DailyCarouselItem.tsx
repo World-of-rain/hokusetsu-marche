@@ -1,12 +1,16 @@
+import Link from "next/link";
 import ProductImage from "./ProductImage";
 import Glyph from "./Glyph";
 import { dayPhrase } from "../lib/summary";
+import { itemPageForName } from "../lib/itemPages";
 import type { DailyItem, ScheduleItem, SelectedItem } from "../lib/types";
 
 type Props = {
   item: DailyItem;
   onClick: (item: SelectedItem) => void;
   index?: number;
+  /** 品目ページへのリンクを出すか（品目ページの中では出さない） */
+  itemLink?: boolean;
 };
 
 function toSelected(item: DailyItem, s: ScheduleItem | undefined, comment: string): SelectedItem {
@@ -38,7 +42,8 @@ function toSelected(item: DailyItem, s: ScheduleItem | undefined, comment: strin
 
 // 底値カレンダーの1行（品目 × 7日）。底値の日は柿色の札で塗る。
 // 品名の横に「ふだんの値段」と「買い時」を添え、日のマスは小さくして1週間を1行に収める
-export default function DailyCarouselItem({ item, onClick, index = 0 }: Props) {
+export default function DailyCarouselItem({ item, onClick, index = 0, itemLink = true }: Props) {
+  const page = itemLink ? itemPageForName(item.name) : undefined;
   const todaySlot = item.schedule.find((s) => s.day.includes("今日"));
   const tomorrowSlot = item.schedule.find((s) => s.day.includes("明日"));
   const firstMinSlot = item.schedule.find((s) => s.isMin);
@@ -107,6 +112,15 @@ export default function DailyCarouselItem({ item, onClick, index = 0 }: Props) {
             </span>
           </span>
         </button>
+        {page && (
+          <Link
+            href={`/items/${page.slug}`}
+            className="shrink-0 self-center text-[11px] font-bold text-ink-soft underline decoration-ink/30 underline-offset-2 hover:text-persimmon md:self-end"
+            aria-label={`${page.name}の値段の推移と特売のページ`}
+          >
+            推移
+          </Link>
+        )}
         {adviceSlot && (
           <p className="ml-auto shrink-0 text-right text-[11px] leading-snug text-leaf-deep md:hidden">
             <span className="flex items-center justify-end gap-1 font-bold">

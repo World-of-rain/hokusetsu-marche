@@ -68,6 +68,17 @@ export default function StorePage({ slug, data: initialData, builtOn }: Props) {
     [data.daily, store]
   );
   const initialItems = initialData.general.filter((g) => isSameStore(g.shop, store));
+  // この店の特売の傾向（データから）: 多いジャンルと、ふだん比の平均
+  const trend = useMemo(() => {
+    const byCat = new Map<string, number>();
+    items.forEach((g) => g.category && byCat.set(g.category, (byCat.get(g.category) ?? 0) + 1));
+    const cats = [...byCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const offs = items.map(discountRate).filter((d) => d > 0);
+    const avgOff = offs.length ? Math.round(offs.reduce((a, b) => a + b, 0) / offs.length) : 0;
+    const oneDay = items.filter((g) => g.is_one_day_sale).length;
+    const points = items.filter((g) => g.bonus_points > 0).length;
+    return { cats, avgOff, offCount: offs.length, oneDay, points };
+  }, [items]);
 
   const title = `${store.name}の特売・チラシ情報｜${SITE_NAME}`;
   const description = `${store.name}（大阪府豊中市）の今日・明日・今週の特売品と価格を、チラシからAIが毎日まとめています。卵・牛乳などの底値、値引きの大きい目玉品、公式チラシへのリンク。`;
@@ -164,7 +175,7 @@ export default function StorePage({ slug, data: initialData, builtOn }: Props) {
           </ol>
         </nav>
 
-        <header className="grid gap-8 border-b-2 rule-strong pb-12 pt-10 lg:grid-cols-12">
+        <header className="grid gap-6 pb-4 pt-6 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <p className="text-[13px] font-bold tracking-[0.08em] text-persimmon">
               豊中市の{store.kind === "Pharmacy" ? "ドラッグストア" : "スーパー"}
@@ -195,6 +206,70 @@ export default function StorePage({ slug, data: initialData, builtOn }: Props) {
           </div>
         </header>
 
+        {Boolean(store.intro?.length || store.facts?.length) && (
+          <section aria-labelledby="about-title" className="pt-10">
+            <SectionHead id="about-title" title="お店について" />
+            <div className="grid gap-6 lg:grid-cols-12">
+              {store.intro && (
+                <div className="space-y-3 text-[15px] leading-[1.9] text-ink-soft lg:col-span-7">
+                  {store.intro.map((t, i) => (
+                    <p key={i}>{t}</p>
+                  ))}
+                </div>
+              )}
+              {store.facts && (
+                <dl className="divide-y divide-ink/10 border-y rule text-[14px] lg:col-span-5">
+                  {store.facts.map((f) => (
+                    <div key={f.label} className="flex gap-4 py-2">
+                      <dt className="w-24 shrink-0 font-bold text-ink-soft">{f.label}</dt>
+                      <dd className="text-ink">{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          </section>
+        )}
+
+        {items.length > 0 && (
+          <section aria-labelledby="trend-title" className="pt-10">
+            <SectionHead
+              id="trend-title"
+              title="この店の特売の傾向"
+              lead="いま掲載中のチラシから集計しています。"
+            />
+            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-ink/15 bg-ink/15 sm:grid-cols-4">
+              <div className="bg-paper-light p-3">
+                <dt className="text-[11px] font-bold text-ink-mute">多いジャンル</dt>
+                <dd className="mt-1 text-[13px] font-bold leading-relaxed text-ink">
+                  {trend.cats.length ? trend.cats.map(([c, n]) => `${c}（${n}）`).join("・") : "—"}
+                </dd>
+              </div>
+              <div className="bg-paper-light p-3">
+                <dt className="text-[11px] font-bold text-ink-mute">ふだん比の平均</dt>
+                <dd className="mt-1 text-[13px] text-ink">
+                  {trend.avgOff > 0 ? (
+                    <>
+                      <span className="num text-[1.4rem] text-leaf-deep">−{trend.avgOff}%</span>（
+                      {trend.offCount}品）
+                    </>
+                  ) : (
+                    "—"
+                  )}
+                </dd>
+              </div>
+              <div className="bg-paper-light p-3">
+                <dt className="text-[11px] font-bold text-ink-mute">本日限りの品</dt>
+                <dd className="num mt-1 text-[1.4rem] text-ink">{trend.oneDay}</dd>
+              </div>
+              <div className="bg-paper-light p-3">
+                <dt className="text-[11px] font-bold text-ink-mute">ポイントつきの品</dt>
+                <dd className="num mt-1 text-[1.4rem] text-ink">{trend.points}</dd>
+              </div>
+            </dl>
+          </section>
+        )}
+
         {lows.length > 0 && (
           <section aria-labelledby="lows-title" className="pt-10">
             <SectionHead
@@ -203,16 +278,16 @@ export default function StorePage({ slug, data: initialData, builtOn }: Props) {
               kicker="Bottom price"
               title="この店が今週の底値"
             />
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
               {lows.map(({ d, slot }) => (
                 <li
                   key={d.name}
                   data-reveal
-                  className="rounded-[22px] border border-persimmon bg-persimmon p-5 text-white"
+                  className="rounded-[14px] border border-persimmon bg-persimmon p-3 text-white"
                 >
                   <p className="text-[12px] font-bold text-white/80">{slot!.day}</p>
-                  <p className="mt-1 font-display text-2xl">{d.name}</p>
-                  <p className="num mt-4 text-5xl leading-none">
+                  <p className="mt-1 font-display text-xl">{d.name}</p>
+                  <p className="num mt-2 text-3xl leading-none">
                     {slot!.price}
                     <span className="font-sans text-sm font-bold">円</span>
                   </p>

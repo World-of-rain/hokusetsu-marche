@@ -8,6 +8,13 @@ export type StoreLink = {
   chain: string;
   /** 業態（店舗ページの構造化データの型） */
   kind: "GroceryStore" | "Pharmacy" | "Store";
+  /**
+   * お店の紹介（店舗ページの「お店について」）。依頼者から聞いた事実だけを書く
+   * （推測で書かない）。無ければその節を出さない
+   */
+  intro?: string[];
+  /** 営業時間・駐車場・ポイントなどの事実（ラベルと値）。依頼者から聞いたものだけ */
+  facts?: { label: string; value: string }[];
 };
 
 export const STORE_LINKS: StoreLink[] = [

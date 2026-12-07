@@ -30,6 +30,16 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/items" className="link-draw">
+                  品目から探す
+                </Link>
+              </li>
+              <li>
+                <Link href="/articles" className="link-draw">
+                  読み物
+                </Link>
+              </li>
+              <li>
                 <Link href="/guide" className="link-draw">
                   使い方ガイド
                 </Link>
